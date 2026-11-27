@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { Pressable } from 'react-native';
 
 import { Avatar, BigCounter, Box, Button, Card, EmptyState, Icon, LoadError, StatusBadge, Text, Spinner } from '@components';
 import {
@@ -18,13 +19,15 @@ import {
   type NextClass,
 } from '@domain/Classes';
 import { countdownLabel, daysBetween, formatLocalDate, upcomingChampionships, useChampionships } from '@domain/Competition';
-import { usePendingRequests } from '@domain/Membership';
+import { birthdayCloseness, usePendingRequests } from '@domain/Membership';
 import { rankingPeriod, useRanking } from '@domain/Ranking';
 import { StaffEventsSection } from '@screens/events/HomeEventsSection';
 import { OwnerFinanceCard } from '@screens/finance/OwnerFinanceCard';
 import { useActiveGym } from '@services/activeGym';
+import { haptics } from '@utils/haptics';
 
-import { useGraduationReady, useInactiveMembers } from './useStudentAttention';
+import { BirthdayRow } from './BirthdayRow';
+import { useGraduationReady, useInactiveMembers, useWeekBirthdayMembers } from './useStudentAttention';
 
 /** Academy calendar (fixed time zone, see academies.timezone). */
 const ACADEMY_TIME_ZONE = 'America/Sao_Paulo';
@@ -34,7 +37,8 @@ const CHAMPIONSHIP_NOTICE_DAYS = 30;
 /**
  * Início (owner / instructor): only the next class (attendance and timer),
  * the owner's "Mensalidades" card (unpaid charges, finance on), "Pendências" (join requests, students ready
- * to graduate, inactive students, a championship in the next 30 days) only when there are any, the next events ("Novo evento") and the week summary.
+ * to graduate, inactive students, a championship in the next 30 days) only when there are any, "Aniversariantes da semana" (only when there are any),
+ * the next events ("Novo evento") and the week summary.
  */
 export function StaffHome() {
   const { active, isOwner } = useActiveGym();
@@ -73,6 +77,7 @@ export function StaffHome() {
 
       {isOwner ? <OwnerFinanceCard academyId={academyId} /> : null}
       <Pending academyId={academyId} today={today.data} />
+      <WeekBirthdays academyId={academyId} today={today.data} />
       <StaffEventsSection academyId={academyId} today={today.data} />
       <WeekSummary academyId={academyId} today={today.data} />
     </Box>
@@ -217,6 +222,56 @@ function Pending({ academyId, today }: { academyId: string; today: string }) {
           <Icon name="chevronRight" color="textMuted" />
         </Card>
       ))}
+    </Box>
+  );
+}
+
+/** Birthdays shown on Início; "Ver todos" opens the whole week. */
+const HOME_BIRTHDAYS = 3;
+
+/**
+ * "Aniversariantes da semana", only when there is someone: the members closest
+ * to today (today, the next days, then the days that passed) and "Ver todos"
+ * when there are more. Tap = the member's detail.
+ */
+function WeekBirthdays({ academyId, today }: { academyId: string; today: string }) {
+  const { list } = useWeekBirthdayMembers(academyId);
+  if (list.length === 0) return null;
+
+  const closest = [...list]
+    .sort((a, b) => birthdayCloseness(a.birthday.birthday, today) - birthdayCloseness(b.birthday.birthday, today))
+    .slice(0, HOME_BIRTHDAYS);
+
+  return (
+    <Box gap="s12">
+      <Box flexDirection="row" alignItems="center" gap="s12">
+        <Text variant="captionCaps" flex={1} numberOfLines={1}>
+          Aniversariantes da semana
+        </Text>
+        {list.length > HOME_BIRTHDAYS ? (
+          // A caption-sized link (no pressed fill): a full button would spill over the card below.
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Ver todos os ${list.length} aniversariantes da semana`}
+            hitSlop={14}
+            onPress={() => {
+              haptics.tap();
+              router.push('/aniversariantes');
+            }}
+          >
+            {({ pressed }) => (
+              <Text variant="captionCaps" color="accent" style={{ opacity: pressed ? 0.5 : 1 }}>
+                Ver todos
+              </Text>
+            )}
+          </Pressable>
+        ) : null}
+      </Box>
+      <Card>
+        {closest.map(({ birthday, member, detail }, index) => (
+          <BirthdayRow key={member.id} birthday={birthday} member={member} detail={detail} today={today} last={index === closest.length - 1} />
+        ))}
+      </Card>
     </Box>
   );
 }

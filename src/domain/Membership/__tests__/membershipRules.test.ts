@@ -1,5 +1,7 @@
 import {
   activeMemberships,
+  birthdayCloseness,
+  birthdayLabel,
   inactiveDays,
   inactiveLabel,
   isOwnerRole,
@@ -81,5 +83,27 @@ describe('inactiveLabel', () => {
   });
   it('counts from the join day for who never trained', () => {
     expect(inactiveLabel(s(null, '2026-10-23'), '2026-11-12')).toBe('Sem treino desde que entrou · há 20 dias');
+  });
+});
+
+describe('birthdayLabel', () => {
+  const today = '2026-11-26'; // Thursday
+  it('names today, tomorrow and yesterday', () => {
+    expect(birthdayLabel('2026-11-26', today)).toBe('Hoje');
+    expect(birthdayLabel('2026-11-27', today)).toBe('Amanhã');
+    expect(birthdayLabel('2026-11-25', today)).toBe('Ontem');
+  });
+  it('uses the weekday and the day for the rest of the week', () => {
+    expect(birthdayLabel('2026-11-23', today)).toBe('Segunda, 23/11');
+    expect(birthdayLabel('2026-11-29', today)).toBe('Domingo, 29/11');
+  });
+});
+
+describe('birthdayCloseness', () => {
+  it('puts today first, then the next days, then the past days (most recent first)', () => {
+    const today = '2026-11-26'; // Thursday
+    const week = ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29'];
+    const sorted = [...week].sort((a, b) => birthdayCloseness(a, today) - birthdayCloseness(b, today));
+    expect(sorted).toEqual(['2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29', '2026-11-25', '2026-11-24', '2026-11-23']);
   });
 });

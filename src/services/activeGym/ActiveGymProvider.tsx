@@ -29,6 +29,7 @@ interface ActiveGymContextValue {
   /** Any request in flight, including background refetch. */
   isFetching: boolean;
   isError: boolean;
+  error: unknown;
   refetch: () => void;
   selectGym: (gymId: string) => void;
 }
@@ -37,7 +38,7 @@ const ActiveGymContext = createContext<ActiveGymContextValue | null>(null);
 
 export function ActiveGymProvider({ children }: { children: ReactNode }) {
   const { userId } = useSession();
-  const { data, isLoading, isFetching, isError, refetch } = useMyMemberships(userId);
+  const { data, isLoading, isFetching, isError, error, refetch } = useMyMemberships(userId);
   const [storedGymId, setStoredGymId] = useState(() => keyValueStorage.get(StorageKeys.activeGymId));
 
   // User changed (sign-out / another account): re-read the choice. Storage was
@@ -67,10 +68,11 @@ export function ActiveGymProvider({ children }: { children: ReactNode }) {
       isLoading: !!userId && isLoading,
       isFetching,
       isError,
+      error,
       refetch: () => void refetch(),
       selectGym,
     };
-  }, [data, storedGymId, userId, isLoading, isFetching, isError, refetch, selectGym]);
+  }, [data, storedGymId, userId, isLoading, isFetching, isError, error, refetch, selectGym]);
 
   return <ActiveGymContext.Provider value={value}>{children}</ActiveGymContext.Provider>;
 }

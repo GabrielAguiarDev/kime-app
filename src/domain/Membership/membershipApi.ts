@@ -10,6 +10,9 @@ async function listMine(userId: string) {
     .eq('user_id', userId)
     .order('created_at');
   if (error) throw error;
+  if (data.some((row) => (row.status === 'active' || row.status === 'pending') && !row.academies)) {
+    throw new Error('academy_not_found');
+  }
   return data;
 }
 
@@ -77,8 +80,16 @@ async function listInactive(gymId: string) {
   return data;
 }
 
+/** Staff: active members with a birthday in the academy's current week (RPC; day only, no birth year). */
+async function listWeekBirthdays(gymId: string) {
+  const { data, error } = await supabase.rpc('week_birthdays', { p_academy_id: gymId });
+  if (error) throw error;
+  return data;
+}
+
 export const membershipApi = {
   listInactive,
+  listWeekBirthdays,
   listMine,
   listByGym,
   listPending,

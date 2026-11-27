@@ -3,6 +3,8 @@
  * RPCs raise machine codes (e.g. 'invite_invalid') as the exception message.
  */
 export type AppErrorCode =
+  | 'profile_not_found'
+  | 'academy_not_found'
   | 'not_authenticated'
   | 'forbidden'
   | 'invite_invalid'
@@ -62,6 +64,8 @@ export type AppErrorCode =
   | 'unknown';
 
 const KNOWN_CODES: readonly AppErrorCode[] = [
+  'profile_not_found',
+  'academy_not_found',
   'not_authenticated',
   'forbidden',
   'invite_invalid',
@@ -129,6 +133,14 @@ export function toAppError(error: unknown): AppError {
   if (/error sending .*email/i.test(message)) return new AppError('email_send_failed', error);
 
   switch (e.code) {
+    case 'user_not_found':
+    case 'session_not_found':
+    case 'refresh_token_not_found':
+    case 'refresh_token_already_used':
+    case 'bad_jwt':
+    case 'PGRST301':
+    case 'PGRST303':
+      return new AppError('not_authenticated', error);
     case 'invalid_credentials':
       return new AppError('invalid_credentials', error);
     case 'user_already_exists':
@@ -178,6 +190,8 @@ export function toAppError(error: unknown): AppError {
 }
 
 const MESSAGES: Record<AppErrorCode, string> = {
+  profile_not_found: 'Não encontramos seu cadastro de usuário.',
+  academy_not_found: 'Sua academia não foi encontrada ou seu acesso a ela não está mais disponível.',
   not_authenticated: 'Sua sessão expirou. Entre novamente.',
   forbidden: 'Você não tem permissão para isso.',
   invite_invalid: 'Código não encontrado. Confira as letras ou peça um novo código.',

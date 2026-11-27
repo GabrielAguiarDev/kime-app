@@ -69,6 +69,17 @@ export interface InactiveStudent {
   inactiveSince: string;
 }
 
+/**
+ * An active member whose birthday falls in the academy's current week
+ * (Monday–Sunday). Only the day of this week's birthday, never the birth year.
+ */
+export interface WeekBirthday {
+  membershipId: string;
+  userId: string;
+  /** This week's birthday (YYYY-MM-DD, academy calendar). */
+  birthday: string;
+}
+
 /** A pending join request, as seen by a professor of the gym. */
 export interface PendingRequest {
   avatarPath: string | null;

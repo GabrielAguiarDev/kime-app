@@ -68,8 +68,9 @@ async function getSettings(gymId: string) {
     .from('academies')
     .select('id, name, timezone, logo_path, inactive_after_days')
     .eq('id', gymId)
-    .single();
+    .maybeSingle();
   if (error) throw error;
+  if (!data) throw new Error('academy_not_found');
   return data;
 }
 

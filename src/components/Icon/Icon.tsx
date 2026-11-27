@@ -6,6 +6,7 @@ import { ArrowUp } from 'phosphor-react-native/src/icons/ArrowUp';
 import { ArrowsDownUp } from 'phosphor-react-native/src/icons/ArrowsDownUp';
 import { Barbell } from 'phosphor-react-native/src/icons/Barbell';
 import { Hourglass } from 'phosphor-react-native/src/icons/Hourglass';
+import { Cake } from 'phosphor-react-native/src/icons/Cake';
 import { Megaphone } from 'phosphor-react-native/src/icons/Megaphone';
 import { PushPin } from 'phosphor-react-native/src/icons/PushPin';
 import { Bug } from 'phosphor-react-native/src/icons/Bug';
@@ -147,6 +148,8 @@ const ICONS = {
   announcement: Megaphone,
   pin: PushPin,
   inactive: Hourglass,
+  // Birthdays of the week.
+  birthday: Cake,
 } as const;
 
 export type IconName = keyof typeof ICONS;

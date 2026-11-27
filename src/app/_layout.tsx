@@ -11,6 +11,11 @@ import { StatusBar } from "expo-status-bar";
 import { useCallback, useMemo, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { useMyProfile } from '@domain/Profile';
+import { useGymSettings } from '@domain/Gym';
+import { sessionAccessError } from '@services/session/sessionAccessError';
+import { SessionErrorScreen } from '@screens/session/SessionErrorScreen';
+
 import { queryClient } from "@infra";
 import { useRefreshOnNavigation } from "@infra/query";
 import { useNativeHeaderOptions } from "@components";
@@ -81,8 +86,16 @@ export default function RootLayout() {
  * entry flow (code → academy confirmation) and stays reachable in every state.
  */
 function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
-  const { isRestoring } = useSession();
-  const { isLoading: membershipsLoading } = useActiveGym();
+  const { isRestoring, userId } = useSession();
+  const gym = useActiveGym();
+  const membershipsLoading = gym.isLoading;
+  const profile = useMyProfile(userId);
+  const academy = useGymSettings(userId ? gym.active?.gymId : undefined);
+  const accountError = userId ? (
+    sessionAccessError(profile.error, !!profile.data) ||
+    sessionAccessError(gym.error, gym.memberships.length > 0) ||
+    sessionAccessError(academy.error, !!academy.data)
+  ) : null;
   const access = useRouteAccess();
   // Inner screens (pushed over the tabs) use the native header; flows (entry, onboarding) do not.
   const header = useNativeHeaderOptions();
@@ -97,7 +110,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
 
   // Gate only the boot. After that the Stack stays mounted; screens show their
   // own loading state (e.g. memberships loading right after sign-in).
-  const bootDone = fontsReady && !isRestoring && !membershipsLoading;
+  const bootDone = fontsReady && !isRestoring && !membershipsLoading && !profile.isLoading && !academy.isLoading;
   const [booted, setBooted] = useState(false);
   if (bootDone && !booted) setBooted(true);
   const ready = booted || bootDone;
@@ -113,7 +126,16 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
 
   return (
     <>
-      {ready ? (
+      {ready && accountError ? (
+        <SessionErrorScreen error={accountError}
+          retrying={profile.isFetching || gym.isFetching || academy.isFetching}
+          onRetry={() => {
+            void profile.refetch();
+            gym.refetch();
+            if (gym.active) void academy.refetch();
+          }}
+        />
+      ) : ready ? (
         <Stack screenOptions={{ headerShown: false, orientation: 'portrait' }}>
           <Stack.Screen name="index" />
           <Stack.Protected guard={access.auth} redirectTo={redirectTo}>
@@ -166,6 +188,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
             <Stack.Screen name="aviso/editar" options={header} />
             <Stack.Screen name="prontos-para-graduar" options={header} />
             <Stack.Screen name="sumidos" options={header} />
+            <Stack.Screen name="aniversariantes" options={header} />
             <Stack.Screen name="athlete/water-plan" options={header} />
             <Stack.Screen name="athlete/progress" options={header} />
             <Stack.Screen name="athlete/weight-history" options={header} />

@@ -58,3 +58,25 @@ export function inactiveLabel(student: InactiveStudent, today: string): string {
   const ago = days === 1 ? 'há 1 dia' : `há ${days} dias`;
   return student.lastClassDate ? `Último treino ${ago}` : `Sem treino desde que entrou · ${ago}`;
 }
+
+const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+
+/** "Hoje" / "Amanhã" / "Ontem" / "Sexta, 28/11" for a birthday this week. */
+export function birthdayLabel(birthday: string, today: string): string {
+  const diff = daysBetween(today, birthday);
+  if (diff === 0) return 'Hoje';
+  if (diff === 1) return 'Amanhã';
+  if (diff === -1) return 'Ontem';
+  const [y, m, d] = birthday.split('-').map(Number);
+  const weekday = WEEKDAYS[new Date(Date.UTC(y!, m! - 1, d!)).getUTCDay()];
+  return `${weekday}, ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
+}
+
+/**
+ * Order for "closest to today": today, then the next days of the week, then
+ * the days that already passed (most recent first).
+ */
+export function birthdayCloseness(birthday: string, today: string): number {
+  const diff = daysBetween(today, birthday);
+  return diff >= 0 ? diff : 6 - diff;
+}

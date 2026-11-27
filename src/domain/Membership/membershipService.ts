@@ -2,7 +2,7 @@ import { toAppError } from '@infra/supabase';
 
 import { membershipAdapter } from './membershipAdapter';
 import { membershipApi } from './membershipApi';
-import type { GymMember, InactiveStudent, Membership, PendingRequest } from './membershipTypes';
+import type { GymMember, InactiveStudent, Membership, PendingRequest, WeekBirthday } from './membershipTypes';
 
 async function listMine(userId: string): Promise<Membership[]> {
   try {
@@ -87,8 +87,18 @@ async function listInactive(gymId: string): Promise<InactiveStudent[]> {
   }
 }
 
+async function listWeekBirthdays(gymId: string): Promise<WeekBirthday[]> {
+  try {
+    const rows = await membershipApi.listWeekBirthdays(gymId);
+    return rows.map((r) => ({ membershipId: r.membership_id, userId: r.user_id, birthday: r.birthday }));
+  } catch (e) {
+    throw toAppError(e);
+  }
+}
+
 export const membershipService = {
   listInactive,
+  listWeekBirthdays,
   transferOwnership,
   listMine,
   listByGym,

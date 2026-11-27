@@ -11,10 +11,11 @@ async function getById(userId: string) {
       .from('profiles')
       .select('id, full_name, bottle_ml, personal_water_goal_ml, timezone, avatar_path, show_in_ranking')
       .eq('id', userId)
-      .single(),
+      .maybeSingle(),
     supabase.rpc('get_profile_details', { p_user_id: userId }).maybeSingle(),
   ]);
   if (profile.error) throw profile.error;
+  if (!profile.data) throw new Error('profile_not_found');
   if (details.error) throw details.error;
   return {
     ...profile.data,

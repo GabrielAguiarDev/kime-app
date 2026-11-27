@@ -44,6 +44,7 @@ export enum QueryKeys {
   EventPeople = 'EventPeople',
   Announcements = 'Announcements',
   InactiveStudents = 'InactiveStudents',
+  WeekBirthdays = 'WeekBirthdays',
   FinanceSettings = 'FinanceSettings',
   FinancePlans = 'FinancePlans',
   FinanceBilling = 'FinanceBilling',

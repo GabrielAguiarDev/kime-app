@@ -2841,6 +2841,14 @@ export type Database = {
         Args: { p_academy_id: string; p_membership_id: string }
         Returns: undefined
       }
+      week_birthdays: {
+        Args: { p_academy_id: string }
+        Returns: {
+          birthday: string
+          membership_id: string
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       academy_event_rsvp_status: "going" | "not_going"

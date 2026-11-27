@@ -20,3 +20,12 @@ export function useInactiveStudents(gymId: string | undefined) {
     enabled: !!gymId,
   });
 }
+
+/** Staff: members with a birthday this week (Monday–Sunday, by day). */
+export function useWeekBirthdays(gymId: string | undefined) {
+  return useQuery({
+    queryKey: [QueryKeys.WeekBirthdays, gymId],
+    queryFn: () => membershipService.listWeekBirthdays(gymId!),
+    enabled: !!gymId,
+  });
+}

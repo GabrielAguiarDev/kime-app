@@ -1,5 +1,5 @@
-import { readyToGraduate, useBelts, useModalityStats } from '@domain/Classes';
-import { useGymMembers, useInactiveStudents } from '@domain/Membership';
+import { readyToGraduate, useBelts, useModalities, useModalityStats, type Modality } from '@domain/Classes';
+import { roleLabel, useGymMembers, useInactiveStudents, useWeekBirthdays, type GymMember } from '@domain/Membership';
 
 /**
  * Staff: students ready for the next belt ("Pronto para graduar"), from the
@@ -46,6 +46,38 @@ export function useInactiveMembers(academyId: string | undefined) {
     refetch: () => {
       void inactive.refetch();
       void members.refetch();
+    },
+  };
+}
+
+/** The student's modalities ("Muay Thai, Jiu-Jitsu", academy order), or the role for owner / instructor. */
+function memberDetail(member: GymMember, modalities: Modality[]): string {
+  if (member.role !== 'student') return roleLabel[member.role];
+  const ids = new Set(member.modalities.map((l) => l.modalityId));
+  return modalities
+    .filter((m) => ids.has(m.id))
+    .map((m) => m.name)
+    .join(', ');
+}
+
+/** Staff: "Aniversariantes da semana" joined with the member list (name, photo, modalities), by day. */
+export function useWeekBirthdayMembers(academyId: string | undefined) {
+  const birthdays = useWeekBirthdays(academyId);
+  const members = useGymMembers(academyId);
+  const modalities = useModalities(academyId);
+  const byId = new Map((members.data ?? []).map((m) => [m.id, m]));
+  const list = (birthdays.data ?? []).flatMap((b) => {
+    const member = byId.get(b.membershipId);
+    return member ? [{ birthday: b, member, detail: memberDetail(member, modalities.data ?? []) }] : [];
+  });
+  return {
+    list,
+    isLoading: birthdays.isLoading || members.isLoading || modalities.isLoading,
+    isError: birthdays.isError || members.isError || modalities.isError,
+    refetch: () => {
+      void birthdays.refetch();
+      void members.refetch();
+      void modalities.refetch();
     },
   };
 }
