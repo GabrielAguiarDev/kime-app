@@ -117,8 +117,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   useEventNotifications(ready);
 
   // App intro over the app while it loads, once per cold start (screens/intro/AppIntro).
-  // It hides the native splash (background color only) once it is laid out; it needs the
-  // fonts for "KIMI".
+  // It hides the native splash (background color only) once it is laid out.
   const [introDone, setIntroDone] = useState(false);
   const endIntro = useCallback(() => setIntroDone(true), []);
 
@@ -172,6 +171,10 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
             <Stack.Screen name="evento/index" options={header} />
             {/* Academy notices (members and staff; not gated by the fee block). */}
             <Stack.Screen name="avisos" options={header} />
+            {/* Help and support with the Kimi team (every member; not gated by the fee block). */}
+            <Stack.Screen name="suporte/index" options={header} />
+            <Stack.Screen name="suporte/novo" options={header} />
+            <Stack.Screen name="suporte/[ticketId]" options={header} />
             <Stack.Screen name="colega/[userId]" options={header} />
             <Stack.Screen name="agua/widget" options={header} />
             {/* The only screen that may turn landscape (the user's choice, set by the screen). */}
