@@ -80,6 +80,18 @@
     "scheme": "kimi",
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "codrenlabs",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/8e3303ed-acb5-474c-9620-8ffe335139d7"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "8e3303ed-acb5-474c-9620-8ffe335139d7"
+      }
     }
   }
 }
